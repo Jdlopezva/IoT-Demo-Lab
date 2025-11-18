@@ -1,0 +1,387 @@
+[
+    {
+        "id": "main_flow_tab",
+        "type": "tab",
+        "label": "IoT ESP32 → InfluxDB",
+        "disabled": false,
+        "info": "Flujo optimizado para capturar datos del ESP32-S3 y almacenarlos en InfluxDB v2\n\nTopics MQTT:\n- home/lab/esp32s3/tele (JSON agregado)\n- home/lab/esp32s3/dht/temp (temperatura)\n- home/lab/esp32s3/dht/hum (humedad)\n- home/lab/esp32s3/pir/state (movimiento)\n\nAlmacenamiento:\n- Bucket: iot\n- Measurements: dht, pir\n- Tags: device=esp32s3, location=lab"
+    },
+    {
+        "id": "mqtt_broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Local",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "nodered-lab",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": "",
+        "credentials": {
+            "user": "esp32user",
+            "password": "esp32pass"
+        }
+    },
+    {
+        "id": "influxdb_config",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": "8086",
+        "protocol": "http",
+        "database": "iot",
+        "name": "InfluxDB Local",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://127.0.0.1:8086",
+        "timeout": "10",
+        "rejectUnauthorized": false,
+        "organization": "smarthome",
+        "token": "KcNHAdm1R629nS4SKxnnqPz8Pr7p8ZwvKU_GngO9uykOV1KVTYGAPPL5Za-Hak564DIJx_oFKUefwD_pXborzQ=="
+    },
+    {
+        "id": "mqtt_tele",
+        "type": "mqtt in",
+        "z": "main_flow_tab",
+        "name": "MQTT: /tele",
+        "topic": "home/lab/esp32s3/tele",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 120,
+        "y": 100,
+        "wires": [
+            [
+                "function_tele_to_line",
+                "debug_tele_raw"
+            ]
+        ]
+    },
+    {
+        "id": "function_tele_to_line",
+        "type": "function",
+        "z": "main_flow_tab",
+        "name": "Tele → Line Protocol",
+        "func": "// Parsear payload JSON del ESP32\nlet obj = msg.payload;\nif (typeof obj === 'string') {\n    try {\n        obj = JSON.parse(obj);\n    } catch (e) {\n        node.error('JSON inválido: ' + e.message, msg);\n        return null;\n    }\n}\n\n// Validar que sea un objeto\nif (typeof obj !== 'object' || obj === null) {\n    node.error('Payload no es un objeto válido', msg);\n    return null;\n}\n\n// Construir Line Protocol\nconst lines = [];\nconst tags = 'device=esp32s3,location=lab';\nconst timestamp = Date.now() * 1000000; // nanosegundos\n\n// Temperatura\nif (typeof obj.t === 'number' && !Number.isNaN(obj.t)) {\n    lines.push(`dht,${tags} temp=${obj.t} ${timestamp}`);\n}\n\n// Humedad\nif (typeof obj.h === 'number' && !Number.isNaN(obj.h)) {\n    lines.push(`dht,${tags} hum=${obj.h} ${timestamp}`);\n}\n\n// PIR (movimiento)\nif (typeof obj.pir === 'string') {\n    const motion = obj.pir.toUpperCase() === 'MOTION' ? 1 : 0;\n    lines.push(`pir,${tags} motion=${motion}i ${timestamp}`);\n}\n\n// Validar que haya al menos una línea\nif (lines.length === 0) {\n    node.warn('No se generaron puntos de datos válidos');\n    return null;\n}\n\n// Retornar Line Protocol como string\nmsg.payload = lines.join('\\n');\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 100,
+        "wires": [
+            [
+                "influx_write",
+                "debug_line_protocol"
+            ]
+        ]
+    },
+    {
+        "id": "influx_write",
+        "type": "influxdb out",
+        "z": "main_flow_tab",
+        "influxdb": "influxdb_config",
+        "name": "Write → InfluxDB",
+        "measurement": "",
+        "precision": "ns",
+        "retentionPolicy": "",
+        "database": "iot",
+        "precisionV18FluxV20": "ns",
+        "retentionPolicyV18Flux": "",
+        "org": "smarthome",
+        "bucket": "iot",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "debug_tele_raw",
+        "type": "debug",
+        "z": "main_flow_tab",
+        "name": "DEBUG: Tele RAW",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 360,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "debug_line_protocol",
+        "type": "debug",
+        "z": "main_flow_tab",
+        "name": "DEBUG: Line Protocol",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "mqtt_dht_temp",
+        "type": "mqtt in",
+        "z": "main_flow_tab",
+        "name": "MQTT: /dht/temp",
+        "topic": "home/lab/esp32s3/dht/temp",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "function_temp_to_line"
+            ]
+        ]
+    },
+    {
+        "id": "function_temp_to_line",
+        "type": "function",
+        "z": "main_flow_tab",
+        "name": "Temp → Line Protocol",
+        "func": "const v = parseFloat(msg.payload);\nif (Number.isNaN(v)) {\n    node.warn('Temperatura inválida: ' + msg.payload);\n    return null;\n}\n\nconst tags = 'device=esp32s3,location=lab';\nconst timestamp = Date.now() * 1000000;\nmsg.payload = `dht,${tags} temp=${v} ${timestamp}`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 200,
+        "wires": [
+            [
+                "influx_write_backup"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_dht_hum",
+        "type": "mqtt in",
+        "z": "main_flow_tab",
+        "name": "MQTT: /dht/hum",
+        "topic": "home/lab/esp32s3/dht/hum",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 260,
+        "wires": [
+            [
+                "function_hum_to_line"
+            ]
+        ]
+    },
+    {
+        "id": "function_hum_to_line",
+        "type": "function",
+        "z": "main_flow_tab",
+        "name": "Hum → Line Protocol",
+        "func": "const v = parseFloat(msg.payload);\nif (Number.isNaN(v)) {\n    node.warn('Humedad inválida: ' + msg.payload);\n    return null;\n}\n\nconst tags = 'device=esp32s3,location=lab';\nconst timestamp = Date.now() * 1000000;\nmsg.payload = `dht,${tags} hum=${v} ${timestamp}`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "influx_write_backup"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_pir",
+        "type": "mqtt in",
+        "z": "main_flow_tab",
+        "name": "MQTT: /pir/state",
+        "topic": "home/lab/esp32s3/pir/state",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 320,
+        "wires": [
+            [
+                "function_pir_to_line"
+            ]
+        ]
+    },
+    {
+        "id": "function_pir_to_line",
+        "type": "function",
+        "z": "main_flow_tab",
+        "name": "PIR → Line Protocol",
+        "func": "const state = String(msg.payload).toUpperCase();\nconst motion = state === 'MOTION' ? 1 : 0;\n\nconst tags = 'device=esp32s3,location=lab';\nconst timestamp = Date.now() * 1000000;\nmsg.payload = `pir,${tags} motion=${motion}i ${timestamp}`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 320,
+        "wires": [
+            [
+                "influx_write_backup"
+            ]
+        ]
+    },
+    {
+        "id": "influx_write_backup",
+        "type": "influxdb out",
+        "z": "main_flow_tab",
+        "influxdb": "influxdb_config",
+        "name": "Write → InfluxDB (Backup)",
+        "measurement": "",
+        "precision": "ns",
+        "retentionPolicy": "",
+        "database": "iot",
+        "precisionV18FluxV20": "ns",
+        "retentionPolicyV18Flux": "",
+        "org": "smarthome",
+        "bucket": "iot",
+        "x": 640,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "mqtt_lwt",
+        "type": "mqtt in",
+        "z": "main_flow_tab",
+        "name": "MQTT: /lwt (status)",
+        "topic": "home/lab/esp32s3/lwt",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 140,
+        "y": 400,
+        "wires": [
+            [
+                "debug_lwt"
+            ]
+        ]
+    },
+    {
+        "id": "debug_lwt",
+        "type": "debug",
+        "z": "main_flow_tab",
+        "name": "DEBUG: ESP32 Status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 380,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "inject_test",
+        "type": "inject",
+        "z": "main_flow_tab",
+        "name": "TEST: Inyectar datos de prueba",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"t\":25.5,\"h\":55.0,\"pir\":\"MOTION\"}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 500,
+        "wires": [
+            [
+                "function_tele_to_line"
+            ]
+        ]
+    },
+    {
+        "id": "comment_main",
+        "type": "comment",
+        "z": "main_flow_tab",
+        "name": "📊 FLUJO PRINCIPAL: Topic /tele (JSON agregado) → InfluxDB",
+        "info": "Este es el flujo principal que procesa el topic agregado /tele\nque contiene temperatura, humedad y estado PIR en un solo mensaje JSON.",
+        "x": 280,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "comment_backup",
+        "type": "comment",
+        "z": "main_flow_tab",
+        "name": "🔄 FLUJOS DE RESPALDO: Topics individuales (por si /tele falla)",
+        "info": "Estos flujos procesan los topics individuales como respaldo.\nSi /tele funciona correctamente, estos flujos son redundantes.",
+        "x": 290,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "comment_status",
+        "type": "comment",
+        "z": "main_flow_tab",
+        "name": "📡 MONITOREO: Estado de conexión del ESP32",
+        "info": "Monitorea el Last Will Testament (LWT) para saber\nsi el ESP32 está ONLINE u OFFLINE.",
+        "x": 240,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "comment_test",
+        "type": "comment",
+        "z": "main_flow_tab",
+        "name": "🧪 PRUEBA MANUAL: Inyectar datos de prueba",
+        "info": "Haz clic en el nodo Inject para enviar datos de prueba\ny verificar que todo funciona correctamente.",
+        "x": 230,
+        "y": 460,
+        "wires": []
+    }
+]

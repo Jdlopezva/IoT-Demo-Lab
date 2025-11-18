@@ -1,0 +1,18 @@
+# Configuración de Data Source InfluxDB para Grafana
+
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB-IoT
+    type: influxdb
+    access: proxy
+    url: http://127.0.0.1:8086
+    jsonData:
+      version: Flux
+      organization: smarthome
+      defaultBucket: iot
+      tlsSkipVerify: true
+    secureJsonData:
+      token: KcNHAdm1R629nS4SKxnnqPz8Pr7p8ZwvKU_GngO9uykOV1KVTYGAPPL5Za-Hak564DIJx_oFKUefwD_pXborzQ==
+    editable: true
+    isDefault: true

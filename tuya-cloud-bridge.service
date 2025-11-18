@@ -1,0 +1,18 @@
+[Unit]
+Description=Tuya Cloud Bridge for Smart Power Strip
+After=network.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jdlopezva
+WorkingDirectory=/home/jdlopezva/Documentos/IoT
+Environment="PATH=/home/jdlopezva/Documentos/IoT/.venv-tuya/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/home/jdlopezva/Documentos/IoT/.venv-tuya/bin/python3 /home/jdlopezva/Documentos/IoT/tuya_cloud_bridge.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/tuya-cloud-bridge.log
+StandardError=append:/var/log/tuya-cloud-bridge.log
+
+[Install]
+WantedBy=multi-user.target

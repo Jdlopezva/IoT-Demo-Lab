@@ -1,0 +1,22 @@
+{
+  "client_id": "<TUYA_CLIENT_ID>",
+  "client_secret": "<TUYA_CLIENT_SECRET>",
+  "region": "https://openapi.tuyaeu.com",  
+  "device_id": "<YOUR_DEVICE_ID>",
+  "mqtt": {
+    "broker": "127.0.0.1",
+    "port": 1883,
+    "user": "esp32user",
+    "password": "esp32pass",
+    "base_topic": "home/lab/tuya/wp12"
+  },
+  "poll_interval": 10
+}
+
+/*
+ - Guarda este archivo como tuya_cloud_config.json en el mismo directorio o en ~/.tuya/tuya_cloud_config.json
+ - Rellena client_id y client_secret con los valores del Tuya IoT Platform (Access ID / Access Secret)
+ - region: cambia el endpoint si corresponde (https://openapi.tuyaus.com, https://openapi.tuyaeu.com, https://openapi.tuyacn.com, etc.)
+ - device_id: el Device ID de tu power strip (WP12_BK)
+ - base_topic: topic MQTT base para publicar telemetría y escuchar comandos
+*/

@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+paho-mqtt
+requests
+# Official Tuya IoT SDK (install the one matching your region/provider)
+# Try: pip install tuya-iot-python-sdk
+# If that is not available, follow Tuya docs to install the official SDK

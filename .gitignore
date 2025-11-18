@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+.venv-tuya/
+venv/
+ENV/
+env/
+
+# Logs
+*.log
+*.log.*
+
+# Archivos de configuración con credenciales sensibles
+tuya_cloud_config.json
+*_cred.json
+flows_cred.json
+
+# Backups
+*.backup
+*.backup_*
+*.bak
+
+# Node-RED
+.config.json
+.config.*.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Grafana
+*.db
+*.db-shm
+*.db-wal

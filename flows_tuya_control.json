@@ -1,0 +1,65 @@
+[
+  {
+    "id": "tuya_control_tab",
+    "type": "tab",
+    "label": "Tuya Control API",
+    "disabled": false
+  },
+  {
+    "id": "http_switch_1_on",
+    "type": "http in",
+    "z": "tuya_control_tab",
+    "name": "Switch 1 ON",
+    "url": "/tuya/switch/1/on",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 120,
+    "y": 80,
+    "wires": [["send_tuya_command_1_on"]]
+  },
+  {
+    "id": "send_tuya_command_1_on",
+    "type": "http request",
+    "z": "tuya_control_tab",
+    "name": "Send to Tuya Bridge",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://192.168.1.10:8081/api/device/eb289c5c86171bd1bbgdiz/switch",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 360,
+    "y": 80,
+    "wires": [["http_response_1"]]
+  },
+  {
+    "id": "http_response_1",
+    "type": "http response",
+    "z": "tuya_control_tab",
+    "name": "Response",
+    "statusCode": "",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    },
+    "x": 580,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "func_prep_1_on",
+    "type": "function",
+    "z": "tuya_control_tab",
+    "name": "Prepare Payload ON",
+    "func": "msg.payload = {\"switch\": 1, \"value\": true};\nmsg.headers = {'Content-Type': 'application/json'};\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 360,
+    "y": 40,
+    "wires": [["send_tuya_command_1_on"]]
+  }
+]

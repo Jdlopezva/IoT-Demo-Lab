@@ -1,0 +1,237 @@
+{
+  "dashboard": {
+    "title": "IoT Lab - ESP32 & Tuya Smart Strip",
+    "tags": ["iot", "esp32", "tuya", "sensors", "power"],
+    "timezone": "browser",
+    "schemaVersion": 39,
+    "version": 2,
+    "refresh": "5s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "type": "row",
+        "title": "ESP32-S3 Sensors",
+        "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1},
+        "collapsed": false
+      },
+      {
+        "id": 2,
+        "type": "stat",
+        "title": "🌡️ Temperatura",
+        "gridPos": {"x": 0, "y": 1, "w": 6, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"dht\" and r._field == \"temp\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "decimals": 1,
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "blue"},
+                {"value": 20, "color": "green"},
+                {"value": 25, "color": "yellow"},
+                {"value": 30, "color": "red"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "graphMode": "area",
+          "colorMode": "value",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 3,
+        "type": "stat",
+        "title": "💧 Humedad",
+        "gridPos": {"x": 6, "y": 1, "w": 6, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"dht\" and r._field == \"hum\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "humidity",
+            "decimals": 1,
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "red"},
+                {"value": 30, "color": "yellow"},
+                {"value": 40, "color": "green"},
+                {"value": 70, "color": "blue"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "graphMode": "area",
+          "colorMode": "value",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 4,
+        "type": "stat",
+        "title": "🚶 Movimiento (PIR)",
+        "gridPos": {"x": 12, "y": 1, "w": 6, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"pir\" and r._field == \"motion\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"type": "value", "value": "1", "text": "MOTION"},
+              {"type": "value", "value": "0", "text": "NO MOTION"}
+            ],
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "gray"},
+                {"value": 1, "color": "orange"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "colorMode": "background",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 10,
+        "type": "row",
+        "title": "🔌 Tuya Smart Power Strip (6 Outlets + USB)",
+        "gridPos": {"x": 0, "y": 5, "w": 24, "h": 1},
+        "collapsed": false
+      },
+      {
+        "id": 11,
+        "type": "stat",
+        "title": "⚡ Power (W)",
+        "gridPos": {"x": 0, "y": 6, "w": 4, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"power\" and r._field == \"value\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "watt",
+            "decimals": 1,
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 100, "color": "yellow"},
+                {"value": 500, "color": "red"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "graphMode": "area",
+          "colorMode": "value",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 12,
+        "type": "stat",
+        "title": "🔌 Voltage (V)",
+        "gridPos": {"x": 4, "y": 6, "w": 4, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"voltage\" and r._field == \"value\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "volt",
+            "decimals": 1,
+            "color": {"mode": "value"}
+          }
+        },
+        "options": {
+          "graphMode": "none",
+          "colorMode": "value",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 13,
+        "type": "stat",
+        "title": "🔋 Current (A)",
+        "gridPos": {"x": 8, "y": 6, "w": 4, "h": 4},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"current\" and r._field == \"value\")\n  |> last()"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "amp",
+            "decimals": 3,
+            "color": {"mode": "value"}
+          }
+        },
+        "options": {
+          "graphMode": "none",
+          "colorMode": "value",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 14,
+        "type": "timeseries",
+        "title": "Power Consumption Over Time",
+        "gridPos": {"x": 12, "y": 6, "w": 12, "h": 8},
+        "datasource": {"type": "influxdb", "uid": "P93B9944A2AACB825"},
+        "targets": [{
+          "refId": "A",
+          "query": "from(bucket: \"iot\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+        }],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "showPoints": "never"
+            },
+            "unit": "watt"
+          }
+        }
+      },
+      {
+        "id": 20,
+        "type": "text",
+        "title": "Control Panel - Switches",
+        "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
+        "options": {
+          "mode": "html",
+          "content": "<div style='padding: 20px; font-family: Arial;'>\n  <h3 style='margin-bottom: 20px;'>🎛️ Control de Enchufes</h3>\n  <div style='display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;'>\n    <button onclick=\"controlSwitch(1, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 1</button>\n    <button onclick=\"controlSwitch(1, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 1</button>\n    <div></div>\n    <button onclick=\"controlSwitch(2, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 2</button>\n    <button onclick=\"controlSwitch(2, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 2</button>\n    <div></div>\n    <button onclick=\"controlSwitch(3, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 3</button>\n    <button onclick=\"controlSwitch(3, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 3</button>\n    <div></div>\n    <button onclick=\"controlSwitch(4, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 4</button>\n    <button onclick=\"controlSwitch(4, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 4</button>\n    <div></div>\n    <button onclick=\"controlSwitch(5, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 5</button>\n    <button onclick=\"controlSwitch(5, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 5</button>\n    <div></div>\n    <button onclick=\"controlSwitch(6, true)\" style='padding: 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ ON 6</button>\n    <button onclick=\"controlSwitch(6, false)\" style='padding: 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ OFF 6</button>\n    <div></div>\n    <button onclick=\"controlSwitch(7, true)\" style='padding: 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>✅ USB ON</button>\n    <button onclick=\"controlSwitch(7, false)\" style='padding: 15px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;'>⛔ USB OFF</button>\n  </div>\n  <div id='status' style='margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; display: none;'></div>\n</div>\n<script>\nfunction controlSwitch(switchNum, value) {\n  const status = document.getElementById('status');\n  status.style.display = 'block';\n  status.textContent = `Enviando comando: Switch ${switchNum} ${value ? 'ON' : 'OFF'}...`;\n  status.style.background = '#fff3cd';\n  \n  fetch('http://192.168.1.10:8081/api/device/eb289c5c86171bd1bbgdiz/switch', {\n    method: 'POST',\n    headers: {'Content-Type': 'application/json'},\n    body: JSON.stringify({switch: switchNum, value: value})\n  })\n  .then(resp => resp.json())\n  .then(data => {\n    if (data.ok) {\n      status.textContent = `✅ Switch ${switchNum} ${value ? 'encendido' : 'apagado'} exitosamente!`;\n      status.style.background = '#d4edda';\n    } else {\n      status.textContent = `❌ Error: ${JSON.stringify(data)}`;\n      status.style.background = '#f8d7da';\n    }\n  })\n  .catch(err => {\n    status.textContent = `❌ Error de red: ${err.message}`;\n    status.style.background = '#f8d7da';\n  });\n}\n</script>"
+        }
+      }
+    ]
+  },
+  "overwrite": true
+}
